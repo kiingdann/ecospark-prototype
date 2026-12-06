@@ -52,6 +52,9 @@ function topbar(title,back='back',o={}){const b=back===null?'<span></span>':roun
 function statusbar(light){return `<div class="statusbar ${light?'light':''}">9:41</div>`}
 
 /* speech */
+/* Wellbeing route (A10): set in the admin, Settings > Reports. Shared on this site so the kid app and parent zone follow it. */
+function wbRoute(){try{return localStorage.getItem('ecospark-wb-route')||'both'}catch(e){return 'both'}}
+window.wbRoute=wbRoute;
 function screenText(){const sc=document.querySelector('#app .screen');if(!sc)return '';const parts=[...sc.querySelectorAll('.display-xl,.display-lg,.display-md,.title-md,.body-lg,.body-md,.body-sm,.bubble,.btn span')].filter(e=>!e.closest('.tabbar,.kidhead,.rnh')&&e.offsetParent!==null).map(e=>e.innerText.trim()).filter(Boolean);return [...new Set(parts)].slice(0,8).join('. ')}
 function speak(t){try{const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';u.rate=.95;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}toast('Sprout reads it out loud','UI/Speaker')}
 
@@ -112,11 +115,11 @@ const JUMPS=[
   ['k/ask-grownup','AI1 · Is a grown-up with you?'],['k/gucode/approve','AI2 · Grown-up code'],['k/ai-react','AI3 · Grown-up picks a reaction'],['k/ai-done','AI4 · Well done, +10 more'],
   ['k/photo','R1 · Photo: Hannah sees it first'],['k/sent','R3 · Sent to Hannah'],['k/approved','YM2 · Hannah loved it, +10 more'],['k/retry','R6 · Not this time'],['k/build/Bird feeder/idea','TI1 · Bird feeder, idea pinned'],['k/step/idea','TI2 · Last step, idea pinned'],
   ['k/learn','L1 · Learn home'],['k/path/Tin can','L2 · 3-step path'],['k/path/Plastic bottle','LN1 · Plastic bottle: step 3 coming soon'],['k/path/Egg box','LN2 · Egg box: coming soon'],['k/video/Tin can','L3 · 1 · What is it?'],['k/quiz/Tin can','L4 · 2 · What does it become?'],['k/story/Tin can','L5 · 3 · How it helps wildlife'],['k/expert/Tin can','L6 · Expert'],
-  ['k/gate','P1 · Grown-ups only (Forgot PIN?)'],['k/tell','RC2 · Need help? What worried you'],['k/thanks','RC3 · Thank you'],['k/thanks/safety','RC3b · Thank you: the safety team will help']]],
+  ['k/gate','P1 · Grown-ups only (Forgot PIN?)'],['k/tell','RC2 · Need help? What worried you'],['k/thanks','RC3 · Thank you'],['k/thanks/both','RC3b · Thank you: the safety team and Hannah']]],
  ['Parent zone',[['p/splash','A1 · Splash'],['p/welcome','A2 · Welcome'],['p/signup','U1 · Create account'],['p/code','U2 · Email code'],['p/consent','CN1 · Consent'],['p/terms','CN2 · Terms'],['p/privacy-doc','CN3 · Privacy notice'],['p/child-add','C2 · Add a child'],['p/children','C3 · Your children'],['p/edit/Leo','EC1 · Edit Leo'],['p/camera','C4 · Camera'],['p/pin','C5 · Create PIN'],['p/gucode','CS1 · Grown-up code'],['p/how','C7 · How it works'],['p/handover','C8 · Hand over'],
   ['p/signin','I1 · Sign in'],['p/locked','I3 · Too many tries'],['p/forgot','I4 · Forgot password'],['p/link-sent','I5 · Link sent'],['p/forgot-pin','FP1 · Forgot PIN: account password'],['p/pin/forgot','FP2 · New PIN'],
   ['p/push','PZ2 · Push alert'],['p/push/locked','PZ2b · Grown-up code locked'],['p/home','PZ1 · Parent home (WP1 worry first)'],['p/approvals','AP1 · Approvals'],['p/review/0','AP2 · Review build'],['p/nottime/0','AP3 · Not this time'],
-  ['p/family','FA1 · Family'],['p/child/Leo','FA2 · Leo'],['p/photos','FA3 · Photos'],['p/time','FA4 · Screen time and bedtime'],['p/report','FA5 · Report from Leo'],['p/report-sent','WP2 · Sent to the safety team'],
+  ['p/family','FA1 · Family'],['p/child/Leo','FA2 · Leo'],['p/photos','FA3 · Photos'],['p/time','FA4 · Screen time and bedtime'],['p/report','FA5 · Report from Leo'],['p/report-sent','WP2 · Sent to the safety team'],['p/report/wellbeing','FA5b · Wellbeing report (sad or scared)'],
   ['p/account','AC1 · Account'],['p/password','AC2 · Change password'],['p/notifs','AC3 · Notifications'],['p/gucode/change','CS1 · Change the grown-up code'],['p/camera-off','CM2 · The camera is off'],['p/delete','AC4 · Delete account']]]];
 function opt(key,val,label){return `<button class="opt ${S[key]===val?'on':''}" data-set="${key}" data-val="${esc(JSON.stringify(val))}">${label}</button>`}
 function panelHTML(){return `<div class="row" style="justify-content:space-between"><h3>Prototype settings</h3><button class="opt" data-closepanel>Close</button></div><p class="note">Controls for testing. They are not part of the app.</p>
@@ -134,6 +137,7 @@ function panelHTML(){return `<div class="row" style="justify-content:space-betwe
  <h4>Garden time of day (Proposal)</h4><div class="opts">${opt('gardenTime','auto','Device clock')}${opt('gardenTime','morning','Morning')}${opt('gardenTime','day','Day')}${opt('gardenTime','dusk','Evening')}</div>
  <h4>Builds</h4><div class="opts">${opt('a1',true,'Ask inside or outside')}${opt('a1',false,'Don\'t ask')}</div><p class="note">Maya (10) sees the 9 to 12 words. Switch player from the Me chip.</p>
  <h4>Screen time</h4><div class="opts"><button class="opt" data-jumpto="k/bedtime">Time is up (Sprout says goodbye)</button></div>
+ <h4>Wellbeing reports go to (admin setting)</h4><div class="opts">${[['both','Safety team and parent'],['team','Safety team only'],['parent','Parent only']].map(([v,l])=>`<button class="opt ${wbRoute()===v?'on':''}" data-wbroute="${v}">${l}</button>`).join('')}</div>
  <h4>Parent zone</h4><div class="opts"><button class="opt" data-jumpto="p/push">Send the push alert</button><button class="opt" data-jumpto="p/push/locked">Grown-up code locked</button><button class="opt" data-addworry>A child tells us about a worry</button></div>
  <p class="note" style="margin-top:8px">Grown-up PIN: <b>${esc(S.pin)}</b>. Grown-up code (build steps): <b>${esc(S.guCode)}</b>. Email code: any 6 digits (000000 shows the error).</p>
  <button class="reset" data-reset>Reset the prototype</button>`}
@@ -147,6 +151,7 @@ function initPanel(){const fab=document.createElement('button');fab.className='p
     else if(t.dataset.jumpto){go(t.dataset.jumpto)}
     else if(t.hasAttribute('data-addworry')){S.reports.unshift({kid:S.kid||'Leo',what:'Something I saw',where:'Learn · video "What is a tin can?"',when:'Today, 16:20',handled:false});save();toast('Worry added. Open the Parent zone home.','UI/Flag');go('p/home')}
     else if(t.hasAttribute('data-closepanel')){p.classList.remove('open')}
+    else if(t.hasAttribute('data-wbroute')){try{localStorage.setItem('ecospark-wb-route',t.dataset.wbroute)}catch(e){}syncPanel()}
     else if(t.hasAttribute('data-firstrun')){S.firstRunDone[S.kid||'Leo']=false;stack=[];go('k/first')}
     else if(t.hasAttribute('data-asknext')){S.whatHappened='Tin can';S.ccForce='auto';stack=[];go('k/garden')}
     else if(t.hasAttribute('data-reset')){const keep={};Object.assign(S,defaults());save();stack=[];toast('Prototype reset','UI/Refresh');go('k/w1')}});

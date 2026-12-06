@@ -1,6 +1,7 @@
 /* EcoSpark Admin · Batch 39: Materials (MT1, MT2) and Settings (SE1 to SE7: age bands, scans, rewards, reports, photos, alerts, team) */
 (function(){
-const A=window.ADMIN;const {S,esc,ic,btn,status,phead,tabs,empty,field,toggle,kv,val,go,dialog,toast,render,shell,SCREENS,ACTIONS}=A;
+const A=window.ADMIN;const {S,esc,ic,btn,status,phead,tabs,empty,field,toggle,radio,kv,val,go,dialog,toast,render,shell,SCREENS,ACTIONS}=A;
+let wbDraft=null;
 const lc=s=>s.charAt(0).toLowerCase()+s.slice(1);
 
 /* ---------- Materials (MT1, MT2) ---------- */
@@ -60,7 +61,10 @@ function section(k){const P=A.PEOPLE;
  if(k==='reports')return `<div class="card pad col gap12"><div class="section-title">Who receives reports</div>${[['DH','T4I Division Head','Reads every report'],['PS','Priya Shah','Second moderator']].map(([i,n,r])=>`<div class="row gap12"><span class="avatar soft">${i}</span><div class="col grow"><span class="m">${n}</span><span class="muted t-sm">${r}</span></div></div>`).join('')}<p class="t-xs muted">Reports never go to a general inbox.</p></div>
   ${rowsCard('Reply time',[['Reply to the parent within','1 working day']])}
   ${rowsCard('When a report is handled',[['A written note on the report','What was decided, and by whom'],['The parent is told','It was received and looked at'],['Never shared',"A child's name, or anything about another family"]])}
-  ${rowsCard('Report types',[['From a child: Need help?',"Something I saw, heard or didn't like"],['From a parent','Send to the safety team'],['Wellbeing ("I feel sad or scared")',`Safety team, urgent, same day. Not shown to the parent. ${status('To confirm','info')}`]],'The same types in the kid app, the parent zone and Moderation.')}`;
+  ${rowsCard('Report types',[['From a child: Need help?',"Something I saw, heard or didn't like"],['From a parent','Send to the safety team'],['Wellbeing ("I feel sad or scared")','Urgent, same day. Who gets it: see below']],'The same types in the kid app, the parent zone and Moderation.')}
+  <div class="card pad col gap12" data-form="settings"><div class="section-title">Wellbeing reports ("I feel sad or scared") go to</div><p class="t-xs muted">Only admins can change this. Every change is logged and applies to new reports straight away.</p>
+  <div class="col gap8" role="radiogroup" aria-label="Wellbeing reports go to">${A.WB_ROUTES.map(([v,l,d])=>radio(l,d,(wbDraft||A.wbRoute())===v,'wbPick',v)).join('')}</div>
+  <div class="note warn">${ic('triangle-alert')}<span>Parent only: if the worry is about home, nobody who can help will see it. UK safeguarding guidance says not to tell parents when it could put the child at more risk. Use it only if your safeguarding adviser agrees.</span></div>${S.me!=='grace'?'<p class="t-xs muted">Only admins can change this.</p>':''}</div>`;
  if(k==='photos')return `${rowsCard('What is kept',[['Scan photos','Deleted straight away'],['Build photos','Kept for the family until they delete them'],['Flagged build photos','Kept a set number of days, then deleted'],['Photos with a person','Blocked by the safety check']],'Final rules follow the data protection assessment (DPIA). To confirm.')}
   ${rowsCard('Who can open a flagged photo',[['Admin','Yes'],['Moderator','Yes'],['Content editor','No']],'Every time a photo is opened, it is logged.')}`;
  if(k==='alerts'){const s=S.alertSet;return `<div class="cols-even"><div class="col gap16" data-form="settings">
@@ -78,8 +82,10 @@ SCREENS['a/settings']=k=>{k=k||'age-bands';if(!LEAD[k])return SCREENS['a/404']()
 document.addEventListener('input',e=>{if(e.target.closest('[data-form="settings"]')){A.dirty=A.cur();window.DIRTY_DESC='You changed these settings. If you leave now, the changes are lost.'}});
 function asRead(){const s=S.alertSet;const q=document.getElementById('as-q');if(!q)return;s.queue=q.value;s.budget=val('as-b')||s.budget;s.warn=val('as-w');s.errors=val('as-e')}
 ACTIONS.setWho=k=>{asRead();S.alertSet.who[k]=!S.alertSet.who[k];A.dirty=A.cur();render()};
-ACTIONS.setCancel=()=>{A.dirty=null;render()};
-ACTIONS.setSave=k=>{if(k==='alerts'){asRead();if(!(+S.alertSet.budget>0)){toast('Enter a weekly budget',{icon:'circle-alert'});return}S.setupDone.alerts=true}
+ACTIONS.wbPick=v=>{if(S.me!=='grace'){toast('Only admins can change this',{icon:'lock'});return}wbDraft=v;A.dirty=A.cur();window.DIRTY_DESC='You changed who gets wellbeing reports. If you leave now, the change is lost.';render()};
+ACTIONS.setCancel=()=>{wbDraft=null;A.dirty=null;render()};
+ACTIONS.setSave=k=>{if(k==='reports'&&wbDraft&&wbDraft!==A.wbRoute()){const old=A.wbRoute();A.setWbRoute(wbDraft);const l=A.WB_ROUTES.find(x=>x[0]===wbDraft)[1];wbDraft=null;A.dirty=null;render();toast(`Wellbeing reports now go to: ${l}. Logged.`,{undo:()=>{A.setWbRoute(old);render()}});return}
+ if(k==='alerts'){asRead();if(!(+S.alertSet.budget>0)){toast('Enter a weekly budget',{icon:'circle-alert'});return}S.setupDone.alerts=true}
  if(k==='scans'){const n=parseInt(val('ss-lim'));if(!(n>=1&&n<=10)){toast('Pick between 1 and 10 scans',{icon:'circle-alert'});return}const old=S.scanLimit;S.scanLimit=n;A.dirty=null;render();toast(`Daily limit is now ${n} scans per child, from tomorrow`,{undo:()=>{S.scanLimit=old;render()}});return}
  A.dirty=null;render();toast('Settings saved. Every family has them now.')};
 })();

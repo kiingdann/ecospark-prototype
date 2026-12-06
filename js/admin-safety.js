@@ -60,7 +60,7 @@ ACTIONS.tipSave=id=>{if(!tip.trim()){toast('The tip cannot be empty',{icon:'circ
 const R=id=>S.reports.find(r=>r.id===id);
 ACTIONS.openReport=id=>sheet('report',id);
 SHEETS.report=id=>{const r=R(id);if(r.kind==='wellbeing')return {title:'Report',sub:`${r.what} · ${r.fam}`,body:`${kv([['What the child chose',esc(r.what)],['Where',esc(r.where)],['When',r.at],['Family',r.fam],['Ages',r.ages],['Sent by','The child, from the kid app']])}
-  <div class="note warn">${ic('triangle-alert')}<span>Not shown to the parent: the worry may be about home. Follow your safeguarding steps today.</span></div><p class="t-xs muted">Route agreed as a safe default: safety team, urgent, same day. To confirm with Kapitol (Settings &gt; Reports).</p>`,actions:btn('Resolve',{act:'resolveAsk',arg:id})};
+  <div class="note warn">${ic('triangle-alert')}<span>${A.wbRoute()==='team'?'Not shown to the parent: the worry may be about home. Follow your safeguarding steps today.':'The parent was told too (Settings &gt; Reports: safety team and parent). The worry may be about home: follow your safeguarding steps today.'}</span></div>`,actions:btn('Resolve',{act:'resolveAsk',arg:id})};
  const href=r.kind==='video'?'a/video/What is a tin can?':'a/build/P03';
  return {title:'Report',sub:`${r.what} · ${r.fam}`,body:`${kv([['What the child chose',esc(r.what)],['Where',esc(r.where)],['When',r.at],['Family',r.fam],['Ages',r.ages],['Sent by','The parent, after talking with the child']])}
   <div class="blk row gap12">${disc(r.kind==='video'?'play':'hammer','neutral')}<div class="col grow"><span class="m">${esc(r.content)}</span><span class="muted t-sm">${esc(r.hidden?r.csub.replace('Live','Hidden'):r.csub)}</span></div><a href="#${esc(href)}" data-go="${esc(href)}" class="textlink">Open</a></div>`,
@@ -75,7 +75,7 @@ ACTIONS.resolveAsk=id=>{const r=R(id);if(r.kind==='wellbeing'){res={o:0,email:fa
 const OUT=['The content is fine','We changed the content','We hid the content'];
 const WB_OUT=['Passed to the safeguarding lead','Talked with the family','No action needed'];
 DIALOGS.resolveWb=id=>({title:'Resolve this report',desc:'The report moves to Resolved. Write what was decided and by whom.',
- body:`<div class="col gap8" role="radiogroup" aria-label="What did you do?"><span class="flabel">What did you do?</span>${WB_OUT.map((o,i)=>radio(o,'',res.o===i,'wbOut',id+'|'+i)).join('')}</div>${field('Note for the team (not sent to the parent)',res.msg,{id:'rs-msg',textarea:true,rows:3})}${cbox('Tell the parent (only if the safeguarding lead agrees)',res.email,'wbTell',id)}`,
+ body:`<div class="col gap8" role="radiogroup" aria-label="What did you do?"><span class="flabel">What did you do?</span>${WB_OUT.map((o,i)=>radio(o,'',res.o===i,'wbOut',id+'|'+i)).join('')}</div>${field('Note for the team (not sent to the parent)',res.msg,{id:'rs-msg',textarea:true,rows:3})}${cbox(A.wbRoute()==='team'?'Tell the parent (only if the safeguarding lead agrees)':'Also send this outcome to the parent',res.email,'wbTell',id)}`,
  actions:btn('Cancel',{v:'outline',act:'close'})+btn('Resolve report',{act:'resolve',arg:id})});
 ACTIONS.wbOut=a=>{const [id,i]=a.split('|');res.msg=val('rs-msg');res.o=+i;dialog('resolveWb',id)};
 ACTIONS.wbTell=id=>{res.msg=val('rs-msg');res.email=!res.email;dialog('resolveWb',id)};
@@ -84,7 +84,7 @@ DIALOGS.resolve=id=>({title:'Resolve this report',desc:'The report moves to Reso
  actions:btn('Cancel',{v:'outline',act:'close'})+btn('Resolve report',{act:'resolve',arg:id})});
 ACTIONS.resOut=a=>{const [id,i]=a.split('|');res.msg=val('rs-msg');res.o=+i;dialog('resolve',id)};
 ACTIONS.resEmail=id=>{res.msg=val('rs-msg');res.email=!res.email;dialog('resolve',id)};
-ACTIONS.resolve=id=>{const wb=(R(id)||{}).kind==='wellbeing';S.reports=S.reports.filter(r=>r.id!==id);A.overlay=null;render();toast(wb?(res.email?'Report resolved. The parent will be told.':'Report resolved. The parent was not told.'):res.email?'Report resolved. The parent was told.':'Report resolved.')};
+ACTIONS.resolve=id=>{const wb=(R(id)||{}).kind==='wellbeing';S.reports=S.reports.filter(r=>r.id!==id);A.overlay=null;render();toast(wb?(res.email?'Report resolved. The parent will get the outcome.':'Report resolved.'):res.email?'Report resolved. The parent was told.':'Report resolved.')};
 
 /* ---------- Alerts ---------- */
 const ASUB='Errors, a growing review queue and AI costs, so problems are fixed before families notice them.';

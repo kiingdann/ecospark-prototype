@@ -435,8 +435,10 @@ SCREENS['k/tell']=()=>`<div class="screen"><div class="top-space"></div><div cla
  <div class="pad" style="padding-bottom:28px">${btn('Send',{act:'sendWorry',disabled:!worry})}</div></div>`;
 ACTIONS.worry=v=>{worry=v;render()};
 /* A10 safe default: "I feel sad or scared" goes to the safety team (urgent, same day), not to the parent. Route to confirm with Kapitol. */
-ACTIONS.sendWorry=()=>{const sad=worry==='I feel sad or scared';if(!sad)S.reports.unshift({kid:kidName(),what:worry,where:'Need help?',when:'Today, just now',handled:false});worry=null;go(sad?'k/thanks/safety':'k/thanks',{replace:true})};
-SCREENS['k/thanks']=a=>moment(`${sprout('Happy',120)}<div class="display-xl" style="font-size:34px">Thank you for telling us</div><div class="body-lg">${a==='safety'?'A grown-up from our safety team will look after this today. You can also talk to a grown-up you trust.':`${parent()} will know right away. You can also talk to a grown-up now.`}</div>`,btn('Back to my Garden',{go:'k/garden'}));
+ACTIONS.sendWorry=()=>{const sad=worry==='I feel sad or scared';const route=wbRoute();
+ if(!sad||route!=='team')S.reports.unshift({kid:kidName(),what:worry,where:sad?'Need help? on the Garden':'Need help?',when:'Today, just now',handled:false,kind:sad?'wellbeing':undefined});
+ worry=null;go(sad?'k/thanks/'+(route==='team'?'safety':route==='parent'?'parent':'both'):'k/thanks',{replace:true})};
+SCREENS['k/thanks']=a=>moment(`${sprout('Happy',120)}<div class="display-xl" style="font-size:34px">Thank you for telling us</div><div class="body-lg">${a==='safety'?'A grown-up from our safety team will look after this today. You can also talk to a grown-up you trust.':a==='both'?`A grown-up from our safety team will look after this today. ${parent()} will know too.`:a==='parent'?`${parent()} will know right away. You can also talk to a grown-up you trust.`:`${parent()} will know right away. You can also talk to a grown-up now.`}</div>`,btn('Back to my Garden',{go:'k/garden'}));
 
 /* FR · Child first run (Proposal 4, K14 + K10): once per child. Meet Sprout, a guided first scan, the first flower. */
 SCREENS['k/first']=()=>moment(`${sprout('Wave up',120)}<div class="display-xl" style="font-size:32px">Hi ${esc(kidName())}! I'm Sprout</div><div class="body-md" style="font-weight:600">I help old things become new things. Let’s find your first treasure together.</div>

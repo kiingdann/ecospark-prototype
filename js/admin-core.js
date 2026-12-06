@@ -4,6 +4,10 @@
 const LS='ecospark-admin-v2';
 const PEOPLE={grace:{name:'Grace Bennett',first:'Grace',email:'grace@kapitol.co.uk',ini:'GB',role:'Admin'},tom:{name:'Tom Ellis',first:'Tom',email:'tom@kapitol.co.uk',ini:'TE',role:'Content editor'},priya:{name:'Priya Shah',first:'Priya',email:'priya@kapitol.co.uk',ini:'PS',role:'Moderator'}};
 const clone=o=>JSON.parse(JSON.stringify(o));
+/* Wellbeing route (A10), Settings > Reports. Shared with the kid app and parent zone on this site. */
+const WB_ROUTES=[['both','Safety team and parent','Urgent to the safety team, same day. The parent gets a gentle notice in the parent zone.'],['team','Safety team only','The parent is told only if the safeguarding lead agrees.'],['parent','Parent only','No trained person sees the report.']];
+function wbRoute(){try{return localStorage.getItem('ecospark-wb-route')||'both'}catch(e){return 'both'}}
+function setWbRoute(v){try{localStorage.setItem('ecospark-wb-route',v)}catch(e){}}
 /* Batch 39 (A1, A3): each build is unlocked by a scanned material, and carries the age bands it is written for. Sample data for Kapitol to confirm. */
 const UNLOCK={P01:['Yoghurt pot',1],P02:['Newspaper',1],P04:['Cardboard box',1],P05:['Cardboard box',1],P06:['Cardboard box',1],P07:['Cardboard box',1],P08:['Newspaper',1],P11:['Kitchen roll tube',1],P13:['Newspaper',1],P16:['Cardboard box',1],P17:['Cardboard box',1],P18:['Plastic cup',1],P20:['Newspaper',1],P22:['Bottle top',1],P25:['Plastic bottle',2],P26:['Tin can',1]};
 const MISS912=['P05','P09','P12','P14','P17','P19','P21','P27'];
@@ -114,7 +118,7 @@ function overlayHTML(){if(!overlay)return'';
 
 /* shell */
 /* Batch 39: Materials in Content; one Settings item at the bottom (age bands, scans, rewards, safety, team) */
-const NAV=[[null,[['Overview','layout-grid','a/overview']]],['Content',[['Builds','hammer','a/builds'],['Learn','book-open','a/learn'],['Weekly themes','calendar','a/themes'],['Materials','leaf','a/materials']]],['Safety',[['Moderation','shield-check','a/moderation'],['Alerts','bell','a/alerts']]],['Pilot',[['Usage','chart-column','a/usage']]]];
+const NAV=[[null,[['Overview','layout-grid','a/overview']]],['Content',[['Materials','leaf','a/materials'],['Builds','hammer','a/builds'],['Learn','book-open','a/learn'],['Weekly themes','calendar','a/themes']]],['Safety',[['Moderation','shield-check','a/moderation'],['Alerts','bell','a/alerts']]],['Pilot',[['Usage','chart-column','a/usage']]]];
 function modCount(){return S.photos.length+S.answers.length+S.reports.length}
 function navCount(l){if(l==='Moderation')return modCount();if(l==='Alerts')return S.alerts.length;return 0}
 function sidebar(active){const m=me();return `<aside class="side" aria-label="Main"><div class="logo"><span class="mark">${ic('sprout','s18')}</span><span class="col"><span class="name">EcoSpark</span><span class="sub">Admin</span></span></div>
@@ -193,7 +197,7 @@ function initPanel(){const fab=document.createElement('button');fab.className='p
 DIALOGS.expired=()=>({lock:true,title:"You've been signed out",desc:'For safety, we sign you out after 30 minutes away. Your drafts are saved.',actions:btn('Sign in again',{act:'reSignIn'})});
 ACTIONS.reSignIn=()=>{S.auth='out';overlay=null;go('a/signin',{force:true})};
 
-window.ADMIN={MATERIALS,S,PEOPLE,me,save,defaults,esc,ic,btn,ibtn,status,disc,stat,phead,tabs,empty,field,toggle,cbox,radio,kv,bars,val,sk,
+window.ADMIN={WB_ROUTES,wbRoute,setWbRoute,MATERIALS,S,PEOPLE,me,save,defaults,esc,ic,btn,ibtn,status,disc,stat,phead,tabs,empty,field,toggle,cbox,radio,kv,bars,val,sk,
   go,later,dialog,sheet,preview,close,toast,openMenu,render,shell,SCREENS,DIALOGS,SHEETS,ACTIONS,modCount,
   get loading(){return loading},set loading(v){loading=v},get dirty(){return dirty},set dirty(v){dirty=v},get overlay(){return overlay},set overlay(v){overlay=v},cur};
 window.addEventListener('DOMContentLoaded',()=>{initPanel();render()});
