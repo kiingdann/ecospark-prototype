@@ -39,16 +39,16 @@ ACTIONS.newCode=()=>{codeErr=false;codeTimer=42;toast('New code sent to '+S.emai
 let consent=[false,false,false];
 SCREENS['p/consent']=()=>{const names=S.children.length?S.children.map(c=>c.name).join(' and '):'my children';
  return page(`${topbar('Before we start')}<div class="scroll"><div class="col gap16 pad"><div class="display-lg">A few things to agree</div><div class="body-md muted">EcoSpark is made for children, so we ask you first.</div>
- ${check(`I am ${S.children.length?names+"'s":'the children\'s'} parent or guardian`,consent[0],'consent',0)}${check('I agree to the terms and the privacy notice',consent[1],'consent',1)}${check('I understand how photos work: scan photos are deleted straight away. Build photos stay in our family until I delete them.',consent[2],'consent',2)}
+ ${check(`I am ${S.children.length?names+"'s":'the children\'s'} parent or guardian`,consent[0],'consent',0)}${check('I agree to the terms and the privacy notice',consent[1],'consent',1)}${check('I understand how photos work: scan photos are deleted straight away. Build photos stay with our family until I delete them. If a safety check flags one, the EcoSpark safety team may look at it first.',consent[2],'consent',2)}
  <div class="row gap16"><button class="link" style="padding-left:0" data-go="p/terms">Read the terms</button><button class="link" data-go="p/privacy-doc">Read the privacy notice</button></div></div></div>`,btn('Agree and continue',{act:'agree',disabled:!consent.every(Boolean)}))};
 /* CN2 / CN3: short versions until Kapitol sends the final text. They open as setup pages, so the parent never leaves setup. */
 function docPage(top,title,lines){return page(`${topbar(top)}<div class="scroll"><div class="col gap12 pad"><div class="display-lg">${title}</div><div class="body-sm muted" style="font-weight:600">In short. The full text comes from Kapitol.</div>${lines.map((t,i)=>`<div class="steprow"><span class="num">${i+1}</span><span class="txt" style="font-size:16px">${t}</span></div>`).join('')}</div></div>`,btn('Back to setup',{act:'back'}))}
 SCREENS['p/terms']=()=>docPage('Terms','Terms of use',['A grown-up creates the account and stays in charge.','Children play in kid mode on the family device. They never sign in.','Some build steps need a grown-up nearby.','You can delete your account and every photo at any time.']);
-SCREENS['p/privacy-doc']=()=>docPage('Privacy notice','Privacy and photos',['Scan photos are checked, then deleted straight away.','Build photos stay in your family until you delete them.','Photos of people are blocked.',"Only your family sees your children's builds."]);
+SCREENS['p/privacy-doc']=()=>docPage('Privacy notice','Privacy and photos',['Scan photos are checked, then deleted straight away.','Build photos stay in your family until you delete them.','Photos of people are blocked.',"Your family sees your children's builds. If a safety check flags a photo, our safety team may look at it before it reaches you."]);
 ACTIONS.consent=i=>{consent[i]=!consent[i];render()};
 ACTIONS.agree=()=>{S._setup=true;go('p/child-add')};
 ACTIONS.privacy=()=>sheet('privacy');
-SHEETS.privacy=()=>`<div class="display-lg">Privacy and photos</div><div class="col gap12">${['Scan photos are checked, then deleted straight away.','Build photos stay in your family until you delete them.','Photos of people are blocked.','Only your family sees your children\'s builds.'].map((t,i)=>`<div class="steprow"><span class="num">${i+1}</span><span class="txt" style="font-size:16px">${t}</span></div>`).join('')}</div>${btn('Manage photos',{go:'p/photos'})}${btn('Close',{style:'secondary',act:'close'})}`;
+SHEETS.privacy=()=>`<div class="display-lg">Privacy and photos</div><div class="col gap12">${['Scan photos are checked, then deleted straight away.','Build photos stay in your family until you delete them.','Photos of people are blocked.','Your family sees your children\'s builds. If a safety check flags a photo, our safety team may look at it before it reaches you.'].map((t,i)=>`<div class="steprow"><span class="num">${i+1}</span><span class="txt" style="font-size:16px">${t}</span></div>`).join('')}</div>${btn('Manage photos',{go:'p/photos'})}${btn('Close',{style:'secondary',act:'close'})}`;
 let draft={name:'',age:null,colour:'Yellow'};
 SCREENS['p/child-add']=()=>{const n=draft.name||'';const init=(n[0]||'L').toUpperCase();
  return page(`${topbar('Add a child')}<div class="scroll"><div class="col gap16 pad"><div class="display-lg">Who will play?</div><div class="body-md muted">We only need a first name and an age.</div>
@@ -69,16 +69,21 @@ SCREENS['p/camera']=()=>{const names=S.children.map(c=>c.name).join(' and ')||'y
  `${btn('Allow camera',{icon:'UI/Camera',act:'allowCam',arg:1})}<button class="link" data-act="allowCam" data-arg="0">Not now</button>`)};
 ACTIONS.allowCam=v=>{S.cameraAllowed=v==='1';if(v==='1')toast('Camera allowed','UI/Camera');go('p/pin')};
 let pinMode='create',newPin='',pinBuf2='',pinMsg='';
-function pinScreen(title,sub){return page(`${topbar('Grown-up PIN')}<div class="scroll col gap16 center" style="padding-top:30px"><div class="display-lg">${title}</div><div class="body-md muted pad" style="max-width:320px">${pinMsg?`<span class="danger-text">${pinMsg}</span>`:sub}</div>
+function pinScreen(title,sub){return page(`${topbar(pinMode==='forgot'?'New PIN':'Grown-up PIN')}<div class="scroll col gap16 center" style="padding-top:30px"><div class="display-lg">${title}</div><div class="body-md muted pad" style="max-width:320px">${pinMsg?`<span class="danger-text">${pinMsg}</span>`:sub}</div>
  <div class="pin-dots ${pinMsg?'shake':''}" style="margin:14px 0 28px">${[0,1,2,3].map(i=>`<i class="${i<pinBuf2.length?'on':''}"></i>`).join('')}</div>
  <div class="pinpad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button class="key" data-act="ppin" data-arg="${n}">${n}</button>`).join('')}<span class="key blank"></span><button class="key" data-act="ppin" data-arg="0">0</button><button class="key" data-act="ppin" data-arg="del" aria-label="Delete">⌫</button></div></div>`)}
-SCREENS['p/pin']=a=>{pinMode=a==='change'?'change':'create';return pinScreen('Create a 4-digit PIN',"You'll need it to leave kid mode. Keep it secret from the children.")};
+SCREENS['p/pin']=a=>{pinMode=a==='change'?'change':a==='forgot'?'forgot':'create';return pinScreen(pinMode==='forgot'?'Choose a new 4-digit PIN':'Create a 4-digit PIN',"You'll need it to leave kid mode. Keep it secret from the children.")};
 SCREENS['p/pin-confirm']=()=>pinScreen('Type it again','Just to be sure.');
+let fpErr=false;
+SCREENS['p/forgot-pin']=()=>page(`${topbar('Forgot PIN')}<div class="scroll"><div class="col gap16 pad"><div class="display-lg">Type your account password</div><div class="body-md muted">Then you can choose a new PIN. The children stay in kid mode.</div>
+ ${field('Email',S.email,{id:'f-email',type:'email'})}${field('Password','',{id:'f-pass',type:'password',ph:'••••••••••',error:fpErr,help:fpErr?"That password isn't right. Try again.":''})}<button class="link" style="align-self:flex-end;padding-right:0" data-go="p/forgot">Forgot password?</button></div></div>`,btn('Continue',{act:'fpCheck'}));
+ACTIONS.fpCheck=()=>{const p=val('f-pass');if(p.length<8||p.startsWith('wrong')){fpErr=true;render();return}fpErr=false;go('p/pin/forgot')};
 ACTIONS.ppin=k=>{pinMsg='';if(k==='del')pinBuf2=pinBuf2.slice(0,-1);else if(pinBuf2.length<4)pinBuf2+=k;render();
  if(pinBuf2.length===4)setTimeout(()=>{const onConfirm=location.hash.includes('pin-confirm');
   if(!onConfirm){newPin=pinBuf2;pinBuf2='';go('p/pin-confirm')}
-  else if(pinBuf2===newPin){S.pin=newPin;pinBuf2='';if(pinMode==='change'){toast('PIN changed','UI/Lock');go('p/account')}else go('p/gucode')}
+  else if(pinBuf2===newPin){S.pin=newPin;pinBuf2='';S.pinTries=0;S.lockUntil=0;if(pinMode==='change'){toast('PIN changed','UI/Lock');go('p/account')}else if(pinMode==='forgot'){stackHome();toast('New PIN saved','UI/Lock')}else go('p/gucode')}
   else{pinBuf2='';pinMsg="The PINs don't match. Try again.";render()}},200)};
+function stackHome(){go('p/home')}
 /* CS1 / CS2 · Grown-up code for build steps (setup, and Account > Grown-up code) */
 let codeMode='setup',codeNew='',codeBuf='',codeMsg='';
 function codeScreen(title,sub){return page(`${topbar('Grown-up code')}<div class="scroll col gap16 center" style="padding-top:24px"><div class="display-lg">${title}</div><div class="body-md muted pad" style="max-width:340px">${codeMsg?`<span class="danger-text">${codeMsg}</span>`:sub}</div>
@@ -111,7 +116,9 @@ SCREENS['p/link-sent']=()=>page(`<div class="grow col center gap16 pad"><div cla
 ACTIONS.resend=()=>toast('Link sent again','UI/Mail');
 
 /* PZ · Home and alerts */
-SCREENS['p/push']=()=>({light:true,html:`<div class="screen notif-screen"><div class="top-space"></div><div class="col center" style="color:#fff;padding-top:30px"><div style="font:700 72px/80px var(--f-display)">16:20</div><div class="body-lg">Saturday 14 November</div></div>
+SCREENS['p/push']=k=>k==='locked'?({light:true,html:`<div class="screen notif-screen"><div class="top-space"></div><div class="col center" style="color:#fff;padding-top:30px"><div style="font:700 72px/80px var(--f-display)">16:20</div><div class="body-lg">Saturday 14 November</div></div>
+ <div class="pad" style="margin-top:40px"><button class="notif" data-go="p/gucode/change"><span class="appicon">${ic('UI/Lock')}</span><span class="grow col gap4"><span class="row" style="justify-content:space-between"><span class="label-md">EcoSpark</span><span class="label-sm muted">now</span></span><span class="body-md-bold">Grown-up code locked</span><span class="body-sm" style="font-weight:600">Wrong 5 times. Locked for 5 minutes.</span></span></button></div>
+ <div class="grow"></div><div class="body-sm center" style="color:#ffffffcc;padding:0 30px 40px">Sent each time the code locks. Not you? Change the code in Account.</div></div>`}):({light:true,html:`<div class="screen notif-screen"><div class="top-space"></div><div class="col center" style="color:#fff;padding-top:30px"><div style="font:700 72px/80px var(--f-display)">16:20</div><div class="body-lg">Saturday 14 November</div></div>
  <div class="pad" style="margin-top:40px"><button class="notif" data-go="p/home"><span class="appicon">${ic('UI/Sparks')}</span><span class="grow col gap4"><span class="row" style="justify-content:space-between"><span class="label-md">EcoSpark</span><span class="label-sm muted">now</span></span><span class="body-md-bold">${esc((S.approvals[0]||{kid:'Leo'}).kid)} made a ${esc((S.approvals[0]||{build:'Bird feeder'}).build)}!</span><span class="body-sm" style="font-weight:600">Tap to see ${esc((S.approvals[0]||{kid:'Leo'}).kid)}'s photo and say well done.</span></span></button></div>
  <div class="grow"></div><div class="body-sm center" style="color:#ffffffcc;padding:0 30px 40px">No answer after 24 h: one reminder, then an email.</div></div>`});
 SCREENS['p/home']=()=>{const w=S.approvals;const stats={Leo:Object.keys(S.shelf).length+' treasures · 2 builds · '+S.sparks+' sparks',Maya:'3 treasures · 1 build · 80 sparks'};
@@ -123,8 +130,8 @@ SCREENS['p/home']=()=>{const w=S.approvals;const stats={Leo:Object.keys(S.shelf)
  <div class="section-title">This week</div>${S.children.map(c=>childCard(c,stats[c.name]||'Just started','p/child/'+c.name)).join('')}</div></div>${ptab('Home')}</div>`};
 
 /* AP · Approvals */
-SCREENS['p/approvals']=()=>`<div class="screen"><div class="top-space"></div>${phead('Approvals')}<div class="scroll"><div class="col gap12 pad" style="padding-bottom:20px"><div class="section-title">Waiting for you</div>
- ${S.approvals.length?S.approvals.map((a,i)=>waitCard(a,i,a.when)).join(''):`<div class="body-md muted">Nothing waiting. Nice work!</div>`}<div class="section-title" style="margin-top:8px">Done</div>${S.done.map(d=>waitCard({...d,doneItem:true},0,d.when)).join('')}</div></div>${ptab('Approvals')}</div>`;
+SCREENS['p/approvals']=()=>{const sent=S._ideaSent;S._ideaSent=null;return `<div class="screen"><div class="top-space"></div>${phead('Approvals')}<div class="scroll"><div class="col gap12 pad" style="padding-bottom:20px">${sent?`<div class="offline" style="background:var(--green-tint)">${ic('UI/Check','s20')}Your idea is on its way to ${esc(sent)}</div>`:''}<div class="section-title">Waiting for you</div>
+ ${S.approvals.length?S.approvals.map((a,i)=>waitCard(a,i,a.when)).join(''):`<div class="body-md muted">Nothing waiting. Nice work!</div>`}<div class="section-title" style="margin-top:8px">Done</div>${S.done.map(d=>waitCard({...d,doneItem:true},0,d.when)).join('')}</div></div>${ptab('Approvals')}</div>`};
 let reaction='Proud of you!',outside=null;
 SCREENS['p/review']=i=>{const a=S.approvals[+i||0];if(!a)return SCREENS['p/approvals']();if(outside===null)outside=!!a.outside;
  return page(`${topbar(`${a.kid}'s ${a.build}`)}<div class="scroll"><div class="col gap12 pad"><div class="hero" style="height:220px">${ic('Build/'+a.build,'s120')}</div><div class="body-md">${esc(a.kid)} built it ${/^Yesterday/.test(a.when||'')?'yesterday':'today'}. Take a look!</div>
@@ -140,24 +147,26 @@ ACTIONS.approve=i=>{const a=S.approvals.splice(+i,1)[0];if(!a)return;S.done.unsh
 SCREENS['p/sent']=()=>{const a=lastSent||{kid:'Leo',reaction:'Proud of you!'};const n=S.approvals[0];
  return page(`<div class="grow col center gap16 pad"><div class="lockdisc" style="background:var(--green-tint);color:var(--green)">${ic('UI/Check','s36')}</div><div class="display-lg">Sent to ${esc(a.kid)}</div><div class="body-md muted">${esc(a.kid)} gets 10 more sparks and your "${esc(a.reaction)}".${a.outside?` A bird may visit ${esc(a.kid)}'s garden soon.`:''}</div></div>`,
  `${n?btn(`Next: ${n.kid}'s ${n.build}`,{go:'p/review/0'}):btn('Back to home',{go:'p/home'})}<button class="link" data-go="p/approvals">Back to approvals</button>`)};
-let ideas=[true,false,false];
-SCREENS['p/nottime']=i=>{const a=S.approvals[+i||0]||{kid:'Leo',build:'Bird feeder'};
+let ideas=[false,false,false],ownIdea='';
+SCREENS['p/nottime']=i=>{const a=S.approvals[+i||0]||{kid:'Leo',build:'Bird feeder'};const any=ideas.some(Boolean)||!!ownIdea.trim();
  return page(`${topbar('Not this time')}<div class="scroll"><div class="col gap16 pad"><div class="display-lg">Help ${esc(a.kid)} try again</div><div class="body-md muted">Pick one or more ideas. ${esc(a.kid)} will see them with the photo.</div>
- ${ideasFor(a.build).map(([t],j)=>check(t,ideas[j],'idea',j)).join('')}${field('Or write your own (optional)','',{id:'f-own'})}</div></div>`,btn(`Send to ${a.kid}`,{act:'sendIdea',arg:i||0}))};
+ ${ideasFor(a.build).map(([t],j)=>check(t,ideas[j],'idea',j)).join('')}${field('Or write your own (optional)',ownIdea,{id:'f-own'})}<div class="body-sm muted" id="ideaHint" ${any?'hidden':''}>Pick an idea or write your own to send it.</div></div></div>`,btn(`Send to ${a.kid}`,{act:'sendIdea',arg:i||0,disabled:!any,id:'sendIdea'}))};
+document.addEventListener('input',e=>{if(e.target.id==='f-own'){ownIdea=e.target.value;const any=ideas.some(Boolean)||!!ownIdea.trim();const b=document.getElementById('sendIdea');if(b)b.disabled=!any;const h=document.getElementById('ideaHint');if(h)h.hidden=any}});
 /* Ideas fit each build (feedback item 17). Several can be picked. */
 const IDEAS={'Bird feeder':[['Add a stick for the birds to stand on','Can you add a stick for the birds to stand on?']],'Pencil pot':[['Add a label with your name','Can you add a label with your name?']],'Plant Pal':[['Add a little more soil','Can you add a little more soil?']],'Desk Post':[['Make the slot a bit wider','Can you make the slot a bit wider?']],'Crayon Crew':[['Check your pot stands up','Can your pot stand up on its own?']]};
 function ideasFor(b){return (IDEAS[b]||[['Try the last step again','Can you try the last step again?']]).concat([['Ask me to help with the hard step','Can I help you with the hard step?'],['The photo is not clear, take another','Can you take another, clearer photo?']])}
-ACTIONS.idea=j=>{const own=val('f-own');ideas=ideas.map((v,k)=>k===+j?!v:v);render();if(own)document.getElementById('f-own').value=own};
+ACTIONS.idea=j=>{ideas=ideas.map((v,k)=>k===+j?!v:v);render()};
 ACTIONS.sendIdea=i=>{const a=S.approvals.splice(+i,1)[0];const own=val('f-own');const opts=ideasFor(a&&a.build).map(x=>x[1]);
  const picked=opts.filter((_,k)=>ideas[k]);const note=own||picked.join(' ')||opts[0];if(a&&(a.kid===(S.kid||'Leo')||a.kid==='Leo')){S.kidRetry={build:a.build,note};if(S.sentBuild===a.build)S.sentBuild=null;S.builds[a.build]='ready'}
- ideas=[true,false,false];toast(`Sent to ${a?a.kid:'Leo'}`,'UI/Check');go('p/approvals',{replace:true})};
+ if(a)S.done.unshift({kid:a.kid,build:a.build,when:'Today · Idea sent'});ideas=[false,false,false];ownIdea='';S._ideaSent=a?a.kid:'Leo';go('p/approvals',{replace:true})};
+window.PARENT_IDEAS=ideasFor;
 
 /* FA · Family */
 SCREENS['p/family']=()=>{const rep=S.reports.filter(r=>!r.handled).length;return `<div class="screen"><div class="top-space"></div>${phead('Family')}<div class="scroll"><div class="col gap12 pad" style="padding-bottom:20px">
  ${S.children.map(c=>childCard(c,`Age ${c.age} · ${c.name==='Leo'?Object.keys(S.shelf).length:c.name==='Maya'?3:0} of 12 treasures`,'p/child/'+c.name)).join('')}${btn('Add a child',{style:'secondary',act:'familyAdd'})}
  <div class="section-title" style="margin-top:8px">For the family</div>
  <button class="setrow" data-go="p/photos">${ic('UI/Image','s20')}Photos<span class="val">${S.photos.length} build photos</span>${ic('UI/Chevron right','s20')}</button>
- <button class="setrow" data-go="p/time">${ic('UI/Clock','s20')}Screen time<span class="val">${esc(S.screenTime.Leo)} a day${S.curfew?' · bed '+esc(S.bedtime):''}</span>${ic('UI/Chevron right','s20')}</button>
+ <button class="setrow" data-go="p/time">${ic('UI/Clock','s20')}Screen time<span class="val">${esc(S.children.map(c=>c.name+' '+(S.screenTime[c.name]||'30 min').replace(' min','')).join(' · '))}${/h$/.test(S.screenTime[(S.children[S.children.length-1]||{}).name]||'')?'':' min'}</span>${ic('UI/Chevron right','s20')}</button>
  <button class="setrow" data-go="p/report">${ic('UI/Flag','s20')}Reports<span class="val" ${rep?'style="color:var(--danger);font-weight:800"':''}>${rep?rep+' new':S.reports.length?S.reports.length+' handled':'None'}</span>${ic('UI/Chevron right','s20')}</button></div></div>${ptab('Family')}</div>`};
 ACTIONS.familyAdd=()=>{S._fromFamily=true;go('p/child-add')};
 SCREENS['p/child']=n=>{const c=S.children.find(x=>x.name===n)||S.children[0]||{name:'Leo'};const leo=c.name==='Leo';
@@ -167,7 +176,7 @@ SCREENS['p/child']=n=>{const c=S.children.find(x=>x.name===n)||S.children[0]||{n
  ${btn('Edit '+c.name,{style:'secondary',size:'md',act:'editChild',arg:c.name})}</div></div>${ptab('Family')}</div>`};
 ACTIONS.editChild=n=>go('p/edit/'+n);
 let selecting=false,sel=new Set();
-SCREENS['p/photos']=()=>`<div class="screen"><div class="top-space"></div>${topbar('Photos')}<div class="scroll"><div class="col gap16 pad" style="padding-bottom:20px"><div class="offline">${ic('UI/Lock','s20')}Only your family sees these. Scan photos are never kept.</div>
+SCREENS['p/photos']=()=>`<div class="screen"><div class="top-space"></div>${topbar('Photos')}<div class="scroll"><div class="col gap16 pad" style="padding-bottom:20px"><div class="offline">${ic('UI/Lock','s20')}Your family sees these. If a safety check flags a photo, our safety team may look at it first. Scan photos are never kept.</div>
  ${S.photos.length?`<div class="grid3">${S.photos.map((p,i)=>`<button class="photo ${sel.has(i)?'sel':''}" data-act="photo" data-arg="${i}" aria-label="${esc(p)}">${ic('Build/'+p)}${selecting?'<span class="tick"></span>':''}</button>`).join('')}</div>`:`<div class="body-md muted center">No build photos yet.</div>`}
  ${selecting?`<div class="row gap8">${btn('Cancel',{style:'secondary',size:'md',act:'selectMode',arg:0})}${btn(`Delete ${sel.size||''}`.trim(),{style:'danger',size:'md',act:'askDelete',disabled:!sel.size})}</div>`:S.photos.length?btn('Select photos to delete',{style:'secondary',size:'md',icon:'UI/Trash',act:'selectMode',arg:1}):''}</div></div>${ptab('Family')}</div>`;
 ACTIONS.selectMode=v=>{selecting=v==='1';sel.clear();render()};
@@ -194,7 +203,7 @@ ACTIONS.handle=k=>{const r=S.reports.find(x=>!x.handled);if(!r)return;r.handled=
  if(k==='team'){r.handledNote=`Sent to the safety team by ${P()} · Today, ${nowTime()}`;go('p/report-sent',{replace:true})}
  else{r.handledNote=`Marked as handled by ${P()} · Today, ${nowTime()}`;toast('Marked as handled','UI/Check');render()}};
 /* WP2 · route to confirm with Kapitol (who replies, and how fast) */
-SCREENS['p/report-sent']=()=>{const r=S.reports[0]||{kid:'Leo'};return page(`<div class="grow col center gap16 pad"><div class="lockdisc" style="background:var(--green-tint);color:var(--green)">${ic('UI/Check','s36')}</div><div class="display-lg">Sent to the safety team</div><div class="body-md muted">The EcoSpark safety team reads every report within 1 working day and replies to you by email. ${esc(r.kid)}'s name is not shared.</div></div>`,btn('Back to Family',{go:'p/family'}))};
+SCREENS['p/report-sent']=()=>{const r=S.reports[0]||{kid:'Leo'};return page(`<div class="grow col center gap16 pad"><div class="lockdisc" style="background:var(--green-tint);color:var(--green)">${ic('UI/Check','s36')}</div><div class="display-lg">Sent to the safety team</div><div class="body-md muted">The EcoSpark safety team reads every report within 1 working day and replies to you by email. Your child's name is not shared, only a family code.</div></div>`,btn('Back to Family',{go:'p/family'}))};
 
 /* AC · Account */
 SCREENS['p/account']=()=>`<div class="screen"><div class="top-space"></div>${phead('Account')}<div class="scroll"><div class="col gap12 pad" style="padding-bottom:20px"><div class="card row gap16" style="padding:16px"><span class="avatar Orange">${esc(P()[0])}</span><div class="col"><div class="title-md">${esc(P())}</div><div class="body-sm muted">${esc(S.email)}</div></div></div>

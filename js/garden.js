@@ -27,7 +27,8 @@ function scene(o={}){const g=G(),ph=PHASES[phase()];const empty=!!o.empty;const 
   ${by('Flowers · front row').map((p,i)=>piece(p,i+20,'sway flower front',`data-act="gFlower" data-arg="${p.n}" role="button" aria-label="${p.n}"`)).join('')}
   <button class="ghit" style="left:20px;top:330px;width:80px;height:70px" data-act="gBird" aria-label="Robin"></button>
   <button class="ghit" style="left:160px;top:318px;width:44px;height:44px" data-act="gButterfly" aria-label="Butterfly"></button>
-  <button class="ghit" style="left:266px;top:426px;width:40px;height:36px" data-act="gBee" aria-label="Bee"></button>`}
+  <button class="ghit" style="left:266px;top:426px;width:40px;height:36px" data-act="gBee" aria-label="Bee"></button>
+  ${o.glow?`<button class="gglow" style="left:8px;top:322px" data-act="theme" aria-label="This week: tap the robin"><i></i><span class="gstar">${ic('UI/Star')}</span></button>`:''}`}
  h+=`<div class="layer gnext">${g.next||''}</div>${ph.warm?`<div class="gwarm" style="opacity:${ph.warm}"></div>`:''}`;
  if(o.bubble!==false){const pct=empty?0:Math.min(100,S.garden);h+=`<div class="next-bubble" data-act="nextFlower" role="button" aria-label="Next flower: ${100-pct} more sparks"><div class="row">${ic('UI/Garden','s16')}Next flower</div><div class="bar"><i style="width:${pct}%"></i></div></div>`}
  return h+'</div>'}

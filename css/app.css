@@ -100,7 +100,9 @@ svg{display:block}
 .round:active{transform:translateY(3px);box-shadow:0 0 0 2px var(--line),0 1px 0 var(--line-dark)}
 
 /* Top bar (back + title) */
-.topbar{display:flex;align-items:center;gap:12px;padding:0 16px;margin:6px 0 14px}
+.topbar{display:flex;flex-direction:column;gap:8px;padding:0 24px;margin:6px 0 14px;flex:none}
+.topbar .trow,.steptop .trow{display:flex;align-items:center;justify-content:space-between;min-height:44px}
+.topbar .ttl{font:700 26px/30px var(--f-display)}
 .topbar .round{width:40px;height:40px}
 .topbar .round .ic{width:20px;height:20px}
 
@@ -110,7 +112,7 @@ svg{display:block}
 .tile-bg{background:var(--surface-tile);border-radius:var(--r-lg)}
 
 /* Kid header */
-.kidhead{display:flex;align-items:center;justify-content:space-between;padding:0 16px;height:44px;margin:6px 0 10px;gap:8px}
+.kidhead{display:flex;align-items:center;justify-content:space-between;padding:0 16px;height:52px;margin:6px 0 10px;gap:8px;flex:none}
 .kname{display:inline-flex;align-items:center;gap:4px;color:var(--cocoa);min-height:44px;padding-right:6px}
 .kname .caret{font-size:16px;line-height:1;color:var(--cocoa)}
 .kright{display:flex;align-items:center;gap:8px;flex:none}
@@ -581,3 +583,68 @@ canvas.fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z
 body.embed{background:transparent;min-height:0;height:auto;display:block;padding:10px;overflow:hidden}
 body.embed .device{box-shadow:0 0 0 10px #1b1410}
 .stepcard .gif img{border-radius:inherit}
+
+/* Kid header V3 (DS 17:86): Me chip + Read + Need help pill (6 Dec) */
+.mechip{display:inline-flex;align-items:center;gap:6px;height:52px;padding:4px 4px 4px 6px;border-radius:var(--r-full);background:#fff;box-shadow:inset 0 0 0 2px var(--line);color:var(--cocoa);flex:none}
+.mechip .avs{position:relative;width:52px;height:40px;flex:none}
+.mechip .avatar{width:40px;height:40px;font-size:14px}
+.mechip .gubadge{position:absolute;left:28px;top:15px}
+.mechip .caret{font:700 14px/1 var(--f-display)}
+.mechip .mdiv{width:2px;height:24px;background:var(--line);border-radius:1px}
+.mechip .sparks{height:32px;padding:4px 12px;font-size:20px}
+.mechip:active{transform:translateY(2px)}
+.gubadge{position:relative;width:24px;height:24px;flex:none;display:inline-block}
+.gubadge .gav{position:absolute;left:-2px;top:-2px;width:28px;height:28px;border-radius:50%;background:var(--orange-tint);box-shadow:0 0 0 2px #fff;display:flex;align-items:center;justify-content:center;font:700 10px/1 var(--f-display);color:var(--cocoa)}
+.gubadge .geye{position:absolute;left:15px;top:15px;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 1px var(--line);display:flex;align-items:center;justify-content:center}
+.gubadge .geye .ic{width:10px;height:10px}
+.rnh{display:inline-flex;align-items:center;gap:4px;height:44px;padding:4px 12px 4px 4px;border-radius:var(--r-full);background:#fff;box-shadow:inset 0 0 0 2px var(--line);flex:none;color:var(--cocoa)}
+.rnh .rread{width:40px;height:36px;display:flex;align-items:center;justify-content:center;border-radius:var(--r-full);color:inherit}
+.rnh .rread .ic{width:22px;height:22px}
+.rnh .rdiv{width:2px;height:24px;background:var(--line);border-radius:1px}
+.rnh .rhelp{display:inline-flex;align-items:center;gap:8px;padding-left:4px;font:800 14px/18px var(--f-body);color:inherit;white-space:nowrap}
+.rnh .face{width:32px;height:32px;border-radius:50%;background:var(--surface-tile);overflow:hidden;display:flex;align-items:center;justify-content:center}
+.rnh .face .ic{width:32px;height:32px}
+.rnh.dark{background:#ffffff26;box-shadow:none;color:#fff}
+.rnh.dark .rdiv{background:#ffffff40}
+.rnh button:active{transform:translateY(1px)}
+/* Step and quiz top: close + pill, progress below */
+.steptop{display:flex;flex-direction:column;gap:8px;padding:0 16px;flex:none}
+.steptop .stepprog{align-self:center}
+/* Idea pinned (TI1, TI2) */
+.ideacard{display:flex;align-items:center;gap:12px;background:#fff;border-radius:var(--r-xl);padding:12px;box-shadow:0 0 0 2px var(--line)}
+.ideacard .ictile{width:48px;height:48px;border-radius:12px;background:var(--surface-tile);display:flex;align-items:center;justify-content:center;flex:none}
+/* Watch it first (Proposal 1) */
+.hero.preview{position:relative;overflow:hidden}
+.hero .pplay{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:#fff;box-shadow:0 4px 0 var(--line-dark);display:flex;align-items:center;justify-content:center;color:var(--cocoa)}
+.hero .pplay .ic{width:26px;height:26px}
+.hero.preview.on .pplay{opacity:.85}
+.hero .pbar{position:absolute;left:16px;right:16px;bottom:14px;height:6px;border-radius:3px;background:#ffffff99}
+.hero .pbar i{display:block;height:100%;border-radius:3px;background:var(--green);transition:width .5s linear}
+.watchchip{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;background:#fff;border-radius:var(--r-full);padding:4px 12px 4px 8px;box-shadow:0 0 0 1.5px var(--line);font:800 12px/16px var(--f-body)}
+/* Builds filtered (K7) */
+.usechip{display:inline-flex;align-items:center;gap:8px;background:#fff;border-radius:var(--r-full);padding:6px 12px 6px 6px;box-shadow:0 0 0 2px var(--line);font:800 14px/18px var(--f-body);color:var(--cocoa)}
+.usechip .x{display:flex;margin-left:4px}
+/* Me sheet (GS2) */
+.mekid{flex:1;display:flex;align-items:center;gap:10px;height:56px;padding:0 12px;border-radius:var(--r-lg);background:#fff;box-shadow:0 0 0 2px var(--line);font:700 18px/22px var(--f-display);color:var(--cocoa)}
+.mekid .avatar{width:36px;height:36px;font-size:15px}
+.mekid.on{box-shadow:0 0 0 3px var(--green);background:var(--green-tint)}
+.mesep{height:2px;background:var(--line);border-radius:1px}
+.merow{display:flex;align-items:center;gap:12px;font:700 16px/22px var(--f-body);padding:4px 0}
+.merow .mic{width:36px;height:36px;border-radius:10px;background:var(--surface-tile);display:flex;align-items:center;justify-content:center;flex:none}
+.merow .mic .ic{width:20px;height:20px}
+.link .ic{width:16px;height:16px;vertical-align:-2px}
+/* First run line (FR1) */
+.seecard{display:flex;align-items:center;gap:14px;background:#fff;border-radius:var(--r-xl);padding:14px 16px;box-shadow:0 0 0 2px var(--line);text-align:left;font:700 16px/22px var(--f-body);width:100%}
+.bubble .gubadge{margin-right:4px}
+.bubble.row{display:flex;align-items:center}
+/* Robin glow (WT1) */
+.living .gglow{position:absolute;width:92px;height:92px;border-radius:50%;z-index:3;pointer-events:auto}
+.living .gglow>i{position:absolute;inset:0;border-radius:50%;background:#ffd54f59;animation:rglow 2.6s ease-in-out infinite}
+@keyframes rglow{50%{transform:scale(1.08);background:#ffd54f80}}
+.living .gglow .gstar{position:absolute;left:74px;top:4px;width:26px;height:26px;border-radius:50%;background:var(--yellow);box-shadow:0 0 0 2px #fff;display:flex;align-items:center;justify-content:center;color:var(--cocoa);animation:twinkle 2.6s ease-in-out infinite}
+.living .gglow .gstar .ic{width:16px;height:16px}
+@keyframes twinkle{50%{transform:scale(1.15) rotate(12deg)}}
+/* Full-screen moments: content centred between the top row and the buttons */
+.momentc{flex:1;justify-content:center}
+/* Learn: step 3 coming soon (K5) */
+.tstop.soonstop{opacity:.5}

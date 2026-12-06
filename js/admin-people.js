@@ -69,12 +69,13 @@ SCREENS['a/invite-expired']=()=>authPage(`${disc('clock','neutral')}<div class="
 /* ---------- Team ---------- */
 const ROLES=[['Admin','Everything, including the team'],['Content editor','Builds, Learn and weekly themes'],['Moderator','Moderation and alerts']];
 const ROLES_LONG=[['Admin','Everything, including the team, alerts and the scan limit.'],['Content editor','Builds, Learn and weekly themes. Can publish.'],['Moderator','Moderation and alerts. Sees usage.']];
-SCREENS['a/team']=()=>{if(S.me!=='grace')return shell('Team',['Team'],`<div class="card">${empty('lock','Only admins can manage the team','Ask Grace Bennett if you need access.',btn('Back to Overview',{v:'outline',go:'a/overview'}))}</div>`);
+/* Batch 39: the team lives in Settings · Team (SE7). The old route opens it. */
+SCREENS['a/team']=()=>SCREENS['a/settings']('team');
+window.TEAM_BODY=()=>{if(S.me!=='grace')return `<div class="card">${empty('lock','Only admins can manage the team','Ask Grace Bennett if you need access.','')}</div>`;
  const rows=S.team.map(m=>{const p=PEOPLE[m.k];const you=m.k===S.me;return `<tr class="click" data-act="${you?'':'member'}" data-arg="${m.k}" ${you?'':'tabindex="0"'}><td><div class="row gap12"><span class="avatar soft">${p.ini}</span><div class="col"><span class="m">${esc(p.name)}${you?' (you)':''}</span><span class="t-xs muted">${esc(p.email)}</span></div></div></td><td>${esc(m.role||p.role)}</td><td>${m.two}</td><td class="muted">${esc(m.last)}</td><td>${status(m.st)}</td><td class="more">${you?'':`<button class="rowmenu" data-act="member" data-arg="${m.k}" aria-label="Open ${esc(p.name)}">${ic('chevron-right')}</button>`}</td></tr>`}).join('')
   +S.invited.map((m,i)=>`<tr><td><div class="row gap12"><span class="avatar soft">${esc(m.ini)}</span><div class="col"><span class="m">${esc(m.name)}</span><span class="t-xs muted">${esc(m.email)}</span></div></div></td><td>${esc(m.role)}</td><td class="muted">–</td><td class="muted">${esc(m.when)}</td><td>${status('Invited')}</td><td class="more"><button class="rowmenu" data-act="inviteMenu" data-arg="${i}" aria-label="Invite options">${ic('ellipsis')}</button></td></tr>`).join('');
- return shell('Team',['Team'],`${phead('Team','Who can use the admin, and what they can do.',btn('Invite member',{act:'invite',icon:'user-plus'}))}
- <div class="card" style="overflow:hidden"><table><thead><tr><th>Member</th><th>Role</th><th>Two-step</th><th>Last active</th><th>Status</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
- <div class="col gap12"><div class="section-title">What each role can do</div><div class="grid3">${ROLES_LONG.map(([r,d])=>`<div class="card pad col gap4"><span class="m">${r}</span><span class="muted">${d}</span></div>`).join('')}</div></div>`)};
+ return `<div class="card" style="overflow:hidden"><table><thead><tr><th>Member</th><th>Role</th><th>Two-step</th><th>Last active</th><th>Status</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
+ <div class="col gap12"><div class="section-title">What each role can do</div><div class="grid3">${ROLES_LONG.map(([r,d])=>`<div class="card pad col gap4"><span class="m">${r}</span><span class="muted">${d}</span></div>`).join('')}</div></div>`};
 let inv={email:'',role:'Moderator',err:null};
 ACTIONS.invite=()=>{inv={email:'',role:'Moderator',err:null};dialog('invite')};
 DIALOGS.invite=()=>({title:'Invite a team member',desc:'They get an email to set a password and two-step sign-in. The invite lasts 7 days.',
@@ -96,7 +97,7 @@ SHEETS.member=k=>{const p=PEOPLE[k],m=S.team.find(x=>x.k===k);return {title:p.na
 ACTIONS.memRole=a=>{const [k,r]=a.split('|');memRole=r;sheet('member',k)};
 ACTIONS.memSave=k=>{const m=S.team.find(x=>x.k===k);const changed=(m.role||PEOPLE[k].role)!==memRole;m.role=memRole;A.overlay=null;render();toast(changed?`${PEOPLE[k].name} is now ${memRole==='Admin'?'an':'a'} ${memRole}`:'No changes to save',{icon:changed?'circle-check':'info'})};
 ACTIONS.removeAsk=k=>dialog('remove',k);
-DIALOGS.remove=k=>{const p=PEOPLE[k];const he=k==='tom'?['He','he']:['She','she'];return {title:`Remove ${p.name} from the team?`,desc:`${he[0]} can't sign in any more. Builds and lessons ${he[1]} made stay as they are.`,actions:btn('Cancel',{v:'outline',act:'close'})+btn('Remove',{v:'destructive',act:'remove',arg:k})}};
+DIALOGS.remove=k=>{const p=PEOPLE[k];return {title:`Remove ${p.name} from the team?`,desc:`They can't sign in any more. Builds and lessons they made stay as they are.`,actions:btn('Cancel',{v:'outline',act:'close'})+btn('Remove',{v:'destructive',act:'remove',arg:k})}};
 ACTIONS.remove=k=>{const i=S.team.findIndex(x=>x.k===k);const m=S.team.splice(i,1)[0];A.overlay=null;render();toast(PEOPLE[k].name+' removed from the team',{undo:()=>{S.team.splice(i,0,m);render()}})};
 
 /* ---------- Account ---------- */

@@ -323,3 +323,18 @@ select.input{appearance:none;background:var(--background) url("data:image/svg+xm
 @media (max-width:800px){.proto-fab,.proto-panel{left:16px}.app{grid-template-columns:1fr}.side{display:none}.content{padding:20px 16px}.grid3,.grid2{grid-template-columns:1fr}.topbar{padding:0 16px}}
 .spin .ic{animation:spin 1s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
+
+/* Batch 39 and 40 (6 Dec): Settings page, Materials, child previews, frame picker */
+.settings{display:grid;grid-template-columns:200px minmax(0,1fr);gap:24px;align-items:start}
+.secnav{position:sticky;top:80px;display:flex;flex-direction:column}
+.secnav .navgroup{padding:4px 8px 6px}
+.secnav .navgroup~.navgroup{padding-top:16px}
+.nav.active,.secnav .nav.active{background:var(--accent,#f4f4f5);font-weight:500}
+.kidprev{width:236px;height:511px;border-radius:30px;overflow:hidden;background:#1b1410;align-self:center;flex:none}
+.kidprev iframe{width:393px;height:852px;border:0;transform:scale(.6);transform-origin:0 0;display:block;pointer-events:none}
+.frames{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.frame{display:flex;flex-direction:column;align-items:center;gap:6px;padding:6px;border-radius:var(--r-lg);border:2px solid transparent}
+.frame.on{border-color:var(--primary,#16a34a)}
+.frame .fpic{width:100%;aspect-ratio:4/3;border-radius:var(--r-md);background:linear-gradient(135deg,#f4f4f5,#e4e4e7);display:flex;align-items:center;justify-content:center;color:#a1a1aa;filter:hue-rotate(calc(var(--k) * 18deg))}
+tr.hl td{background:#f0fdf4}
+.note.warn{border-color:#fcd34d}
