@@ -88,7 +88,7 @@ function continueKind(){if(S.offline)return 'offline';if(S.firstDay)return 'firs
  if(S.scansLeft>0)return 'scan';if(nextLearn())return 'learn';return 'done'}
 function continueCard(){const k=continueKind();const almost=Object.keys(S.builds).find(b=>S.builds[b]==='almost')||'Pencil pot';const nl=nextLearn()||['Tin can','2 · What does it become?'];const wh=S.whatHappened||'Tin can';const ws=S.whStory||{item:'Tin can',v:'recycled'};
  const C={news:['Build/Desk Post',`${parent()} says: Proud of you!`,'Your Desk Post is on your shelf','act:readNote'],
-  progress:['Build/Crayon Crew',`Crayon Crew: step ${Math.max(2,S.buildStep||2)} of 4`,'Pick up where you left off','k/step/'+Math.max(2,S.buildStep||2)],
+  progress:['Build/Crayon Crew',`Crayon Crew: step ${Math.max(2,S.buildStep||2)} of ${STEPS.length}`,'Pick up where you left off','k/step/'+Math.max(2,S.buildStep||2)],
   almost:['Build/'+almost,`${almost}: ${needText(almost)}`,`Scan ${almost==='Pencil pot'?'a tin can':'a plastic bottle'} to finish it`,'k/scan'],
   theme:['Build/'+THEME.build,THEME.card,THEME.line,'act:theme'],
   scan:['UI/Camera','Scan a treasure','Find something to rescue at home','k/scan'],
@@ -99,7 +99,7 @@ function continueCard(){const k=continueKind();const almost=Object.keys(S.builds
   idea:['Build/'+((S.ideaWaiting||{}).build||'Bird feeder'),`${parent()}'s idea for your ${(S.ideaWaiting||{}).build||'Bird feeder'}`,((S.ideaWaiting||{}).note||'').replace(/^Can you /,'').replace(/\?$/,'').replace(/^./,c=>c.toUpperCase()),'act:tryIdea'],
   wh:['Material/'+wh,`What happened to your ${wh.toLowerCase()}?`,'How did its story end?','act:recycled'],
   whdone:['Material/'+ws.item,`${ws.item}: ${ws.v==='built'?'built!':'recycled!'}`,'A great ending. What will you find next?','act:whDone'],
-  waiting:['Build/'+(S.guWaiting||'Crayon Crew'),`${S.guWaiting||'Crayon Crew'}: step 1 of 4`,'Waiting for a grown-up','k/step/1']}[k]||[];
+  waiting:['Build/'+(S.guWaiting||'Crayon Crew'),`${S.guWaiting||'Crayon Crew'}: step 1 of ${STEPS.length}`,'Waiting for a grown-up','k/step/1']}[k]||[];
  const speaker=k==='news'||k==='idea'||k==='wh'?`<button class="round small cspeak" data-act="speak" data-arg="${esc(C[1]+'. '+C[2])}" aria-label="Read it out loud">${ic('UI/Speaker')}</button>`:'';
  const tgt=C[3].startsWith('act:')?`data-act="${C[3].slice(4)}"`:`data-go="${C[3]}"`;
  return `<div role="button" tabindex="0" class="continue" ${tgt}><span class="peek">${sprout('Idle',84)}</span><span class="ictile">${ic(C[0],'s36')}</span><span class="grow col gap4"><span class="title-md">${esc(C[1])}</span><span class="body-sm muted">${esc(C[2])}</span></span>${speaker}${ic('UI/Chevron right','s20')}</div>`}
@@ -260,18 +260,19 @@ if(EC.PV&&EC.PV.steps)STEPS.splice(0,STEPS.length,...EC.PV.steps);
 /* Step and quiz top: close + pill, progress on its own row */
 function stepTop(label,segs,on,close){return `<div class="steptop"><div class="trow">${round('UI/Close',close||'data-act="quitBuild"',{label:'Close'})}${pill()}</div><div class="stepprog">${label}<div class="segs">${Array.from({length:segs},(_,i)=>`<i class="${i<on?'on':''}"></i>`).join('')}</div></div></div>`}
 const PERCH={title:'Add the perch',text:'Push the stick through the bottle, just under the hole.',pic:'Build/Bird feeder'};
-SCREENS['k/step']=n=>{if(n==='idea'){const s=(S.currentBuild==='Bird feeder'||!S.currentBuild)?PERCH:{title:STEPS[3].title,text:STEPS[3].text,pic:STEPS[3].pic};return `<div class="screen"><div class="top-space"></div>${stepTop('Step 4 of 4',4,4)}<div class="scroll"><div class="col gap12 pad" style="padding-top:12px;padding-bottom:16px">${ideaCard()}<div class="stepcard"><div class="gif">${ic(s.pic,'s120')}</div><div class="display-lg">${s.title}</div><div class="body-md" style="font-weight:600">${s.text}</div></div>
+SCREENS['k/step']=n=>{if(n==='idea'){const s=(S.currentBuild==='Bird feeder'||!S.currentBuild)?PERCH:{title:STEPS[STEPS.length-1].title,text:STEPS[STEPS.length-1].text,pic:STEPS[STEPS.length-1].pic};return `<div class="screen"><div class="top-space"></div>${stepTop(`Step ${STEPS.length} of ${STEPS.length}`,STEPS.length,STEPS.length)}<div class="scroll"><div class="col gap12 pad" style="padding-top:12px;padding-bottom:16px">${ideaCard()}<div class="stepcard"><div class="gif">${ic(s.pic,'s120')}</div><div class="display-lg">${s.title}</div><div class="body-md" style="font-weight:600">${s.text}</div></div>
  <div class="stepnav">${btn('Back',{style:'secondary',act:'back'})}${btn('I made it!',{act:'madeIt'})}</div></div></div></div>`}
- n=Math.min(4,Math.max(1,+n||1));const s=STEPS[n-1];S.buildStep=n;if(n>1)S.inProgress=true;
+ /* Batch 41: any number of steps. The bar follows STEPS.length (DS Step progress, Steps 2 to 8). */
+ const T=STEPS.length;n=Math.min(T,Math.max(1,+n||1));const s=STEPS[n-1];S.buildStep=n;if(n>1)S.inProgress=true;
  const locked=s.gu&&!S.stepUnlocked&&!EC.EMBED;const unlocked=s.gu&&S.stepUnlocked&&!locked;
  const text=locked?'This step needs a grown-up. Go and get one, then show them this screen.':(band()==='9-12'||(EC.PV&&EC.PV.ages==='9-12'))&&s.text912?s.text912:s.text;
- const main=n===4?'I made it!':s.opt&&n===2?'Done, next':unlocked?'All done, next':'Next';
- return `<div class="screen"><div class="top-space"></div>${stepTop(`Step ${n} of 4`,4,n)}
+ const main=n===T?'I made it!':s.opt&&n===2?'Done, next':unlocked?'All done, next':'Next';
+ return `<div class="screen"><div class="top-space"></div>${stepTop(`Step ${n} of ${T}`,T,n)}
  <div class="scroll"><div class="col gap12 pad" style="padding-top:12px;padding-bottom:16px">${unlocked?`<span class="unlocked-chip">${ic('UI/Hand','s16')}Unlocked by a grown-up</span>`:''}<div class="stepcard"><div class="gif">${s.img?`<img src="${esc(s.img)}" alt="" style="width:100%;height:100%;object-fit:contain">`:ic(s.pic,'s120')}</div>
  ${s.gu?`<span class="gu-chip"><span class="hand">${ic('UI/Hand')}</span>${unlocked?'Do this together':'With a grown-up'}</span>`:''}${s.opt?`<span class="opt-chip"><span class="star">${ic('UI/Star')}</span>You can skip this one</span>`:''}
  <div class="display-lg">${esc(s.title)}</div><div class="body-md" style="font-weight:600">${esc(text)}</div></div>
- ${locked?`${btn('My grown-up is here',{act:'guHere'})}${btn('Back',{style:'secondary',act:'back'})}<button class="link" data-act="guLater">No grown-up right now? Save it for later</button>`:`<div class="stepnav">${btn('Back',{style:'secondary',act:n===1?'back':'stepGo',arg:n-1})}${btn(main,{act:n===4?'madeIt':'stepGo',arg:n+1})}</div>`}
- ${s.opt?`<button class="link" data-act="stepGo" data-arg="4">Skip this step</button>`:''}</div></div></div>`};
+ ${locked?`${btn('My grown-up is here',{act:'guHere'})}${btn('Back',{style:'secondary',act:'back'})}<button class="link" data-act="guLater">No grown-up right now? Save it for later</button>`:`<div class="stepnav">${btn('Back',{style:'secondary',act:n===1?'back':'stepGo',arg:n-1})}${btn(main,{act:n===T?'madeIt':'stepGo',arg:n+1})}</div>`}
+ ${s.opt?`<button class="link" data-act="stepGo" data-arg="${(STEPS.findIndex((x,i)=>i>=n&&!x.opt)+1)||T}">Skip this step</button>`:''}</div></div></div>`};
 ACTIONS.stepGo=n=>go('k/step/'+n,{replace:true});
 /* GB2 > GB3 > GB3b: a step-only grown-up code (set by the parent in setup, changed in Account). Never the parent PIN. */
 ACTIONS.guHere=()=>{S.guWaiting=null;go('k/build/'+(S.currentBuild||'Crayon Crew'));setTimeout(()=>sheet('grownups'),60)};
