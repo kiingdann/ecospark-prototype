@@ -15,6 +15,8 @@ Prototype settings (persona, states, open choices, proposals, reset) live in the
 
 8 Dec update (Batch 41, Alassane's review): Add a build picks the starting item from Materials (no photo); the finished build picture is uploaded or generated with AI in the app style (generate, check, generate again, use it); builds can have any number of steps, and the kid app's step bar follows the count.
 
+9 Dec update (Batch 42, Ben's request): Watch it first plays the build preview with Sprout's lines (pause, then watch again); after a scan, "Watch [build] first" opens the preview in a sheet; Add a build has a Build preview field (the build's GIF).
+
 The admin is a separate page (`admin.html`, `css/admin.css`, `js/admin-*.js`) built from the WIP page "Web — Admin" (Batches 28 to 33). Its settings button (bottom left) switches persona, first sign-in, empty lists, offline, load errors and session expiry. Build data comes from the Build It content (27 builds); step stills are in `assets/builds`. "Preview in the app" frames the real kid app (`index.html?embed=1`).
 
 Built from the Figma files "EcoSpark — DS" and "EcoSpark • WIP" (Mobile — Kid app, Mobile — Parent zone). Sprout animation is generated from the Figma motion data (`css/sprout.css`).

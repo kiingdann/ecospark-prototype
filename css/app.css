@@ -648,3 +648,10 @@ body.embed .device{box-shadow:0 0 0 10px #1b1410}
 .momentc{flex:1;justify-content:center}
 /* Learn: step 3 coming soon (K5) */
 .tstop.soonstop{opacity:.5}
+/* Batch 42: Watch it first, playing and watch again */
+.hero .pplay.corner{left:auto;top:12px;right:12px;margin:0;width:44px;height:44px}
+.hero.preview.done .pplay{background:#fff}
+.hero .pvart{display:flex;animation:pvbob 1.6s ease-in-out infinite}
+@keyframes pvbob{50%{transform:translateY(-6px) rotate(-3deg)}}
+button.watchchip{cursor:pointer}
+.sheet .hero.preview{height:200px}

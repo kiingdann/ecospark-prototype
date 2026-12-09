@@ -164,7 +164,7 @@ SCREENS['k/result']=item=>{item=item||'Tin can';const isNew=item==='Tin can';con
  return `<div class="screen"><div class="top-space"></div><div class="cam-top">${round('UI/Close','data-go="k/garden"',{label:'Close'})}${pill()}</div><div class="row" style="justify-content:center;margin-top:8px">${scansPill(true)}</div>
  <div class="scroll"><div class="col gap16 pad" style="padding-top:8px;padding-bottom:24px"><div class="col center gap8"><div class="icon-tile">${ic('Material/'+item,'s64')}</div><div class="display-lg">${esc(item)}</div><span class="family-chip">${FAMILY[item]}</span></div>
  ${isNew?`<div class="banner">${ic('UI/Star')}<span class="grow">New treasure! ${n} of 12 found</span><span class="plus">${ic('UI/Sparks')}+10</span></div>`:`<div class="banner again">${ic('UI/Star')}<span class="grow">Found ×${S.shelf[item]||2}. Great rescue!</span></div>`}
- <div class="section-title" style="font-size:16px">You can make</div>${buildCard(d.build)}
+ <div class="section-title" style="font-size:16px">You can make</div>${buildCard(d.build)}<button class="watchchip" data-act="watchBuild" data-arg="${esc(d.build)}">${ic('UI/Play','s16')}Watch ${esc(d.build)} first · 10 s</button>
  <div class="actions3">${isNew?`<button class="action-tile" data-go="k/info/ready/${item}"><span class="disc">${ic('UI/Hand')}</span>Get it ready</button>`:''}<button class="action-tile" data-go="k/info/recycle/${item}"><span class="disc">${ic('UI/Refresh')}</span>Recycle it</button><button class="action-tile" data-go="k/info/fact/${item}"><span class="disc">${ic('UI/Star')}</span>Fun fact</button></div></div></div>
  <div class="col gap8 pad" style="padding-bottom:28px">${btn('Scan another',{icon:'UI/Camera',act:'scanAnother'})}<button class="link muted" data-act="notRight">That's not right</button></div></div>`};
 ACTIONS.scanAnother=()=>go(S.scansLeft<=0?'k/state/nomore':'k/scan');
@@ -238,7 +238,8 @@ SCREENS['k/build']=arg=>{const [name0,mode]=(arg||'').split('/');const name=name
  const row=([n,icn,x],home)=>{const miss=!ready&&(x==='tin'||x==='bottle'||x==='bottles');const state=miss?`<span class="state" style="color:var(--orange)">${needText(name).replace(/^(\d+) more.*/,'$1 more')}</span>`:x==='opt'?'<span class="state muted">Optional</span>':x==='gu'?'<span class="state" style="color:var(--orange-ink)">Grown-up only</span>':home?'<span class="state muted">Find it at home</span>':`<span class="state green">${ic('Status/Check badge')}In your shed</span>`;
   return `<div class="ingr ${miss?'missing':''}"><span class="pic">${ic(icn)}</span><span class="name">${esc(n)}</span>${state}</div>`};
  /* Proposal 1 (GB1): a 10 s preview where Sprout shows the build, Crayon Crew first */
- const hero=name==='Crayon Crew'?`<div class="hero preview ${preview?'on':''}">${ic('Build/'+name,'s96')}<button class="pplay" data-act="preview" aria-label="Watch it first">${ic(preview?'UI/Pause':'UI/Play')}</button>${preview?`<div class="pbar"><i style="width:${preview}%"></i></div>`:''}</div><span class="watchchip">${ic('UI/Play','s16')}Watch it first · 10 s · Sprout tells you how</span>`:`<div class="hero">${ic('Build/'+name,'s96')}</div>`;
+ /* Proposal 1 / Batch 42: Watch it first. The build's GIF plays with Sprout's voice (playing, then watch again). Every build has one; the prototype animates Crayon Crew. */
+ const hero=previewHero(name,'page');
  const tag=band()==='9-12'&&d.tag912?d.tag912:d.tag;
  return `<div class="screen"><div class="top-space"></div>${ktop(name)}<div class="scroll"><div class="col gap12 pad" style="padding-bottom:20px">${pinned?ideaCard():''}${hero}
  <div class="body-md">${esc(tag)}</div><div class="row gap8" style="flex-wrap:wrap"><span class="info-chip">${ic('UI/Steps')}4 steps</span><span class="info-chip">${ic('UI/Clock')}About ${d.min||10} min</span><span class="info-chip">${ic('UI/Star')}Ages 5 to 12</span></div>
@@ -246,9 +247,21 @@ SCREENS['k/build']=arg=>{const [name0,mode]=(arg||'').split('/');const name=name
  ${!ready?`<div class="gu-note" style="background:var(--yellow);color:var(--cocoa)">Find ${needText(name)} to build this</div>`:''}
  <div class="display-md" style="margin-top:6px">What you need</div>${d.have.map(([g,rows])=>`<div class="label-md muted">${g}</div>${rows.map(r=>row(r,g==='From home')).join('')}`).join('')}</div></div>
  <div class="col gap8 pad" style="padding-bottom:22px;padding-top:8px">${ready||pinned?btn('Start building',{act:'startBuild',arg:name}):btn('Scan '+(name==='Pencil pot'?'a tin can':'a plastic bottle'),{go:'k/scan'})}${ready||pinned?'':btn('Back',{style:'secondary',act:'back'})}</div></div>`};
-let pvTimer=null;
-ACTIONS.preview=()=>{if(pvTimer){clearInterval(pvTimer);pvTimer=null;preview=null;render();return}preview=1;speak('Watch Sprout make a Crayon Crew. A grown-up checks the pot, then you move your crayons in.');render();
- pvTimer=setInterval(()=>{preview+=5;if(!document.querySelector('.hero.preview')||preview>=100){clearInterval(pvTimer);pvTimer=null;preview=null;render();return}const i=document.querySelector('.pbar i');if(i)i.style.width=preview+'%'},500)};
+let pvTimer=null,pvDone=false;
+const PV_LINES={'Crayon Crew':['First, a grown-up checks your pot.','Draw a label if you like.','Then move your crayons in!'],'Pencil pot':['You found the tin can.','A grown-up checks the edges.','Let’s build it!']};
+function pvLine(name){const l=PV_LINES[name]||['Watch how it’s made.','Then build it!'];return l[Math.min(l.length-1,Math.floor((preview||0)/(100/l.length)))]}
+function previewHero(name,where){const on=!!preview,done=pvDone&&!on;
+ return `<div class="hero preview ${on?'on':''} ${done?'done':''}">${on?`<span class="pvart">${name==='Crayon Crew'?ic(STEPS[Math.min(STEPS.length-1,Math.floor(preview/(100/STEPS.length)))].pic,'s96'):ic('Build/'+name,'s96')}</span>`:ic('Build/'+name,'s96')}
+  <button class="pplay ${on?'corner':''}" data-act="preview" data-arg="${esc(name)}" aria-label="${on?'Pause':done?'Watch again':'Watch it first'}">${ic(on?'UI/Pause':done?'UI/Refresh':'UI/Play')}</button>${on||done?`<div class="pbar"><i style="width:${done?100:preview}%"></i></div>`:''}</div>
+ <span class="watchchip">${ic(on?'UI/Speaker':'UI/Play','s16')}${on?'Sprout: '+esc(pvLine(name)):done?'Watch again · 10 s':(where==='sheet'?'Sprout tells you how':'Watch it first · 10 s · Sprout tells you how')}</span>`}
+ACTIONS.preview=name=>{name=name||S.currentBuild||'Crayon Crew';if(pvTimer){clearInterval(pvTimer);pvTimer=null;preview=null;pvDone=false;rerenderPv();return}preview=1;pvDone=false;speak(`Watch Sprout make a ${name}. `+(PV_LINES[name]||['Then build it!']).join(' '));rerenderPv();
+ pvTimer=setInterval(()=>{preview+=5;if(!document.querySelector('.hero.preview')||preview>=100){clearInterval(pvTimer);pvTimer=null;preview=null;pvDone=!!document.querySelector('.hero.preview');rerenderPv();return}const i=document.querySelector('.pbar i');if(i)i.style.width=preview+'%';const c=document.querySelector('.watchchip');if(c&&c.lastChild)c.lastChild.textContent='Sprout: '+pvLine(name)},500)};
+/* S3p: after a scan, watch what you can make (sheet over the scan result) */
+function rerenderPv(){if(EC.overlay&&document.querySelector('.sheet .hero.preview'))sheet('buildPreview',pvSheetFor);else render()}
+let pvSheetFor='Pencil pot';
+ACTIONS.watchBuild=b=>{pvSheetFor=b;preview=null;pvDone=false;sheet('buildPreview',b);setTimeout(()=>ACTIONS.preview(b),250)};
+SHEETS.buildPreview=b=>`<div class="display-lg center">${esc(b)}</div>${previewHero(b,'sheet')}<div class="col gap8">${btn(S.builds[b]==='ready'?'Build it':'See '+b,{act:'sheetGo',arg:'k/build/'+b})}${btn('Back to my scan',{style:'secondary',act:'pvClose'})}</div>`;
+ACTIONS.pvClose=()=>{if(pvTimer){clearInterval(pvTimer);pvTimer=null}preview=null;pvDone=false;closeOverlay()};
 ACTIONS.forGrownups=()=>sheet('grownups');
 SHEETS.grownups=()=>`<div class="gu-note" style="font:700 18px/22px var(--f-display)"><span class="hand" style="margin:0">${ic('UI/Hand')}</span>For grown-ups</div>
  <div class="col gap8"><div class="body-md-bold">Check the item</div><div class="body-md muted" style="font-size:15px">Use an empty, clean, dry yoghurt pot with a broad base and smooth, unbroken rim. Remove the foil lid completely. Choose short crayons that stick out above the rim.</div>
